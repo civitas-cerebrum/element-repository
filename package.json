@@ -52,5 +52,10 @@
     "url": "git@github.com/civitas-cerebrum/element-repository.git"
   },
   "author": "Umut Ay Bora",
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "readdir-glob": {
+      "minimatch": "^11.0.8"
+    }
+  }
 }
