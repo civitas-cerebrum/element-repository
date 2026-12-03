@@ -899,7 +899,7 @@ These ran on the iOS simulator against a purpose-built test app. The real-device
 - **Scrolling:** horizontal paging scroll inside a `container`, and vertical scroll inside a `container`.
 - **Attributes:** an unknown attribute reads as `null`, and `getByAttribute` skips elements that do not have it.
 
-## ⚠️ Breaking Changes (v0.4.0)
+## ⚠️ Breaking Changes (v0.3.5)
 
 | Change | Migration |
 |---|---|

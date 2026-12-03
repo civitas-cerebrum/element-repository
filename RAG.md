@@ -59,7 +59,7 @@ const login = await repo.get('login', 'HomePage');                     // Elemen
 - `driver` (getter) — the driver passed in. `platform` (getter) — active `Platform` or `undefined`.
 - Lookup errors: unknown element → `ElementRepository: Element '<el>' not found on page '<page>'.`; unknown page → see Platforms (Lookup rule).
 
-## Platforms (0.4.0+)
+## Platforms (0.3.5+)
 - **Vocabulary:** `type Platform = 'web' | 'android' | 'ios' | 'macos' | 'windows'`; `type DriverFamily = 'playwright' | 'appium'`; `PLATFORMS` (frozen array); `isPlatformName(v)` (exact, case-sensitive); `familyOf(p)` — `web` → `playwright`, rest → `appium`; an unknown value (in `familyOf` or the constructor's `options.platform`) throws `ElementRepository: unknown platform '<v>'. Expected one of: web, android, ios, macos, windows.` `macos` / `windows` are declared, not implemented yet (base Appium formatters).
 - **Two meanings of "platform":** the `Platform` type is the page/run platform and INCLUDES `web`. `PlatformElement`, `isPlatform(el)`, `ElementType.PLATFORM` mean the non-web (WebdriverIO/Appium) backend: `isPlatform(webElement)` is `false`.
 - **JSON:** one file may hold the same page `name` once per platform. `"platform"` missing = `web`. Same `elementName` per logical element on every platform. Invalid platform (e.g. `"mobile"`), duplicate `name`+`platform`, or `frameIndex` other than `"first"`/`"last"`/integer → constructor throws `ElementRepository: invalid repository — ...`.
