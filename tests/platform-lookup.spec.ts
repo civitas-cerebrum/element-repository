@@ -140,6 +140,9 @@ test.describe('ElementRepository — active platform lookup', () => {
     const androidRepo = new ElementRepository(android.driver, samePageData, { platform: 'android' });
     const androidEl = await androidRepo.get('submitButton', 'LoginPage');
     expect(androidEl).toBeInstanceOf(PlatformElement);
+    // a device lookup is lazy (no attach probe): the selector is queried by the element's first command
+    expect(android.selectors).toEqual([]);
+    await androidEl.count();
     expect(android.selectors).toContain('//android.widget.Button');
     expect(androidRepo.getSelector('submitButton', 'LoginPage')).toBe('//android.widget.Button');
 
@@ -147,6 +150,8 @@ test.describe('ElementRepository — active platform lookup', () => {
     const iosRepo = new ElementRepository(ios.driver, samePageData, { platform: 'ios' });
     const iosEl = await iosRepo.get('submitButton', 'LoginPage');
     expect(iosEl).toBeInstanceOf(PlatformElement);
+    expect(ios.selectors).toEqual([]);
+    await iosEl.count();
     expect(ios.selectors).toContain('//XCUIElementTypeButton');
     expect(iosRepo.getSelector('submitButton', 'LoginPage')).toBe('//XCUIElementTypeButton');
   });
@@ -344,6 +349,7 @@ test.describe('ElementRepository — three-platform LoginPage repository', () =>
       expect(repo.getSelector('submit', 'LoginPage')).toBe(c.selector);
       const el = await repo.get('submit', 'LoginPage');
       expect(el).toBeInstanceOf(c.type as any);
+      await el.count();
       expect(selectors).toContain(c.selector);
     });
   }
@@ -383,6 +389,7 @@ test.describe('ElementRepository — public types', () => {
     expect(android.getSelector('submit', 'LoginPage')).toBe('~login-submit');
     const el = await android.get('submit', 'LoginPage');
     expect(el).toBeInstanceOf(PlatformElement);
+    await el.count();
     expect(selectors).toContain('~login-submit');
 
     const web = new ElementRepository(createRecordingDriver().driver, pagesJson, { platform: 'web' });
