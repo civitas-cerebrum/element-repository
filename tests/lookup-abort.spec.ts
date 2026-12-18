@@ -177,13 +177,14 @@ test.describe('aborting a lookup', () => {
   });
 
   test('ALL strategy and getAll', async () => {
+    // a device ALL lookup makes no driver call (no attach probe): nothing to abort, the lazy element comes back at once
     const wire = new Wire();
-    const outcome = await abortAfter(wire, 200, signal =>
-      repo(mockDriver(wire, [])).get('rows', 'List', { strategy: SelectionStrategy.ALL, signal }));
-    await expectCleanAbort(wire, outcome);
+    await repo(mockDriver(wire, [])).get('rows', 'List', { strategy: SelectionStrategy.ALL });
+    expect(wire.calls).toEqual([]);
 
+    // getAll queries once; aborted during that query
     const wire2 = new Wire();
-    const outcome2 = await abortAfter(wire2, 200, signal => repo(mockDriver(wire2, [])).getAll('rows', 'List', { signal }));
+    const outcome2 = await abortAfter(wire2, 60, signal => repo(mockDriver(wire2, [])).getAll('rows', 'List', { signal }));
     await expectCleanAbort(wire2, outcome2);
   });
 
@@ -338,8 +339,8 @@ test.describe('aborting a lookup', () => {
       (r: ElementRepository, signal: AbortSignal) => r.getByAttribute('rows', 'List', 'resource-id', 'nope', { signal }),
     ]) {
       const wire = new Wire(20, 20);
-      // Aborted during the reads: the miss would be computed after the abort.
-      const outcome = await abortAfter(wire, 90, signal => run(repo(mockDriver(wire, ['a', 'b', 'c'])), signal));
+      // Aborted during the reads (the query ends at 20 ms): the miss would be computed after the abort.
+      const outcome = await abortAfter(wire, 30, signal => run(repo(mockDriver(wire, ['a', 'b', 'c'])), signal));
       expect(outcome.error).toBeInstanceOf(LookupAbortedError);
     }
   });

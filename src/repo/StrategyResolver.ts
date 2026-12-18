@@ -264,6 +264,7 @@ export class StrategyResolver {
         }
         case SelectionStrategy.ALL: {
           const element = make();
+          if (!isWeb) return element; // no attach probe on a device: see the first-match path below
           await element.waitFor({ state: 'attached', timeout: Math.min(timeout, ATTACH_PROBE_TIMEOUT_MS) }).catch(ignoreProbeError);
           return element;
         }
@@ -277,6 +278,11 @@ export class StrategyResolver {
     }
 
     const element = make().first();
+    // On a device the lookup returns the lazy element at once. The attach probe a web lookup runs is a swallowed wait:
+    // it cost each lookup of an absent element its full 2 s (about 2.5 s on a real phone) and decided nothing, since
+    // every device action waits for its element itself and a query (count, all, isVisible) answers for the screen as
+    // it is now. Measured on a Pixel 7: an absent-element isVisible() went from 3.4 s to 0.9 s.
+    if (!isWeb) return element;
     await element.waitFor({ state: 'attached', timeout: Math.min(timeout, ATTACH_PROBE_TIMEOUT_MS) }).catch(ignoreProbeError);
     return element;
   }
@@ -321,10 +327,8 @@ export class StrategyResolver {
   ): Promise<Element> {
     const base = bindLookupSignal(new PlatformElement(driver, selector, undefined, timeout, { platform }), options?.signal);
 
-    if (options?.strategy === SelectionStrategy.ALL) {
-      await base.waitFor({ state: 'attached', timeout }).catch(ignoreProbeError);
-      return base;
-    }
+    // no attach probe on a device (see selectorLookup): the elements are lazy, and each action waits for its own
+    if (options?.strategy === SelectionStrategy.ALL) return base;
 
     if (options?.strategy) {
       // Platform-native enhanced selectors (UiSelector / iOS predicate strings)
@@ -334,7 +338,6 @@ export class StrategyResolver {
     }
 
     const element = base.first();
-    await element.waitFor({ state: 'attached', timeout }).catch(ignoreProbeError);
     return element;
   }
 

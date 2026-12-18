@@ -278,24 +278,29 @@ test.describe('the other paths: a fatal driver error is never a miss', () => {
       (r: ElementRepository) => r.getAll('rows', 'List'),
     ]) {
       expect((await settle(run(repo(fatal$$())))).error).toBe(err);
-      expect((await settle(run(repo(fatal$())))).error).toBe(err);
+      // these getters list the matches ($$); a device lookup no longer probes with $, so a broken $ is never reached
+      expect((await settle(run(repo(fatal$())))).error).not.toBe(err);
     }
   });
 
-  test('ALL and the default lookup: a fatal error of the attach probe is thrown, not swallowed', async () => {
-    expect((await settle(repo(fatal$()).get('rows', 'List', { strategy: SelectionStrategy.ALL }))).error).toBe(err);
-    expect((await settle(repo(fatal$()).get('rows', 'List'))).error).toBe(err);
-    // A transient probe error stays best-effort: the lazy element is returned.
-    const d = driver({ $: 'always' }).driver;
-    expect((await settle(repo(d).get('rows', 'List', { strategy: SelectionStrategy.ALL }))).error).toBeUndefined();
-    expect((await settle(repo(d).get('rows', 'List'))).error).toBeUndefined();
+  test('ALL and the default lookup on a device: no attach probe, a fatal error is thrown by the first command', async () => {
+    // the lookup makes no driver call, so it cannot fail on the driver; the element's first command throws as is
+    for (const opts of [{ strategy: SelectionStrategy.ALL }, undefined]) {
+      const out = await settle(repo(fatal$()).get('rows', 'List', opts));
+      expect(out.error).toBeUndefined();
+      expect((await settle((out.value as any).exists())).error).toBe(err);
+      const viaAll = await settle(repo(fatal$$()).get('rows', 'List', opts));
+      expect((await settle((viaAll.value as any).count())).error).toBe(err);
+    }
   });
 
-  test('fromMobileSelector: a fatal error of the attach probe is thrown', async () => {
+  test('fromMobileSelector: no attach probe; a fatal error is thrown by the first command', async () => {
     const out = await settle(StrategyResolver.fromMobileSelector(fatal$(), 'android=new UiSelector()', 300));
-    expect(out.error).toBe(err);
-    const all = await settle(StrategyResolver.fromMobileSelector(fatal$(), 'android=new UiSelector()', 300, { strategy: SelectionStrategy.ALL }));
-    expect(all.error).toBe(err);
+    expect(out.error).toBeUndefined();
+    expect((await settle((out.value as any).exists())).error).toBe(err);
+    const all = await settle(StrategyResolver.fromMobileSelector(fatal$$(), 'android=new UiSelector()', 300, { strategy: SelectionStrategy.ALL }));
+    expect(all.error).toBeUndefined();
+    expect((await settle((all.value as any).count())).error).toBe(err);
     const ok = await settle(StrategyResolver.fromMobileSelector(driver({ $: 'always' }).driver, 'android=new UiSelector()', 300));
     expect(ok.error).toBeUndefined();
   });
