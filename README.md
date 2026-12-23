@@ -13,6 +13,7 @@ npm i @civitas-cerebrum/element-repository
 **Peer Dependencies (both optional):**
 - Web testing: `@playwright/test` (`^1.58.2`).
 - Native iOS / Android testing: `webdriverio` (`^10`). WebdriverIO 10 requires Node.js `>=22.23.4 <23`, `>=24.22.1 <25` or `>=26.12.1`.
+  With `webdriverio` installed, `npm audit` in your project reports findings, some of them high, in `domutils`, `parse5` and `css-what` (through `cheerio`) and moderate ones in `minimatch`. WebdriverIO loads `cheerio` only for its `getHTML()` command, which this package never calls. The first three go away once `cheerio` and its `cheerio-select` have released their fixed versions; there is no date yet. Without `webdriverio` you have none of them.
 
 ## 🚀 What is it good for?
 
@@ -958,7 +959,8 @@ Not breaking, but new: the third constructor argument also takes `{ platform?, d
 ## 🧪 Development
 
 - `npm test` runs every spec with the Playwright runner (`npx playwright test`); `npx tsc --noEmit` type-checks `src`.
-- `webdriverio` is a devDependency for the real-client wire and type tests: `tests/platform-wdio10-wire.spec.ts` drives a real WebdriverIO 10 client against a local fake WebDriver server, and `tests/platform-wdio10-api.check.ts` type-checks the calls against WebdriverIO 10's types. Its advisory surface is accepted: it currently brings moderate findings only, and CI audits at `--audit-level=high`.
+- `webdriverio` is a devDependency for the real-client wire and type tests: `tests/platform-wdio10-wire.spec.ts` drives a real WebdriverIO 10 client against a local fake WebDriver server, and `tests/platform-wdio10-api.check.ts` type-checks the calls against WebdriverIO 10's types.
+- `cheerio`, a dependency of `webdriverio`, is replaced by a placeholder in this repository's own tree (`tools/no-cheerio`, the `cheerio` devDependency and override), because its released version brings packages with open high advisories and nothing here runs it. The placeholder throws when it is used. It takes everything that comes with `cheerio` out of the audit here (also `undici` and `iconv-lite`), so `npm audit` in this repository does not show what users of `webdriverio` still have (see [Installation](#-installation)). The weekly audit fails once the newest `cheerio` that `webdriverio` accepts is clean; then the placeholder has to go.
 - There is no `.npmrc`. It used to set `omit=peer`; now that `webdriverio` is a devDependency (for the wire tests), both optional peers (`@playwright/test`, `webdriverio`) are devDependencies, so `omit=peer` would have no effect, and the file was removed.
 - `tests/*.check.ts` are type-only fixtures. They are not run as tests; specs compile them with the TypeScript compiler API and assert the result.
 - The live device specs live in `tests/live/`. Run them with `npx playwright test tests/live/` — the trailing slash matters, because the filter `tests/live` also matches `tests/live-element-location.spec.ts`. Both need `APPIUM_URL` (the server URL including its base path) and `CAPABILITIES` (path to a W3C capabilities JSON file, sent as written); `APPIUM_USER` / `APPIUM_KEY` are optional. Without them the device tests are skipped and only the offline checks of the pages files run.
