@@ -8,7 +8,7 @@
     "test:hooks": "node --test .claude/hooks/release-guard.test.mjs",
     "clean": "rm -rf dist",
     "build": "npm run clean && tsc",
-    "test": "npx playwright test",
+    "test": "npx playwright test tests/",
     "prepublishOnly": "npm run build"
   },
   "files": [

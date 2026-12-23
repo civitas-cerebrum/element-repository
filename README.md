@@ -966,6 +966,8 @@ Not breaking, but new: the third constructor argument also takes `{ platform?, d
   - Android (`tests/live/android-testapp.live.spec.ts`, `LIVE_ANDROID=1`): drives the purpose-built test app (`appium:appPackage: com.civitas.testapp`, see `tests/live/capabilities.android.example.json`).
   - Both specs refuse a capabilities file that has `appium:app` or `browserName`: they never install an app or open a browser, so the app must already be on the device. To reuse a capabilities file that installs the app, strip `appium:app` from a copy of it.
 
+With Claude Code, a contributor-only hook (`.claude/hooks/release-guard.mjs`) asks before anything is released. It only loads when Claude Code is started in the repository's root folder, not in a subfolder.
+
 ## ⚠️ Breaking Changes (v0.1.0)
 
 | Change | Migration |
