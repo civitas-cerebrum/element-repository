@@ -17,6 +17,7 @@
     "@civitas-cerebrum/test-coverage": "^0.1.2",
     "@playwright/test": "^1.61.0",
     "@types/node": "^20.0.0",
+    "cheerio": "file:tools/no-cheerio",
     "playwright-core": "^1.61.0",
     "typescript": "^5.0.0",
     "webdriverio": "^10.2.0"
@@ -54,6 +55,7 @@
   "author": "Umut Ay Bora",
   "license": "MIT",
   "overrides": {
+    "cheerio": "$cheerio",
     "readdir-glob": {
       "minimatch": "^11.0.8"
     }
