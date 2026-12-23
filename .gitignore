@@ -5,5 +5,7 @@
 /docs
 src/.DS_Store
 *.md
-/.claude
+/.claude/*
+!/.claude/settings.json
+!/.claude/hooks/
 test-coverage-report.txt
